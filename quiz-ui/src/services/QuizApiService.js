@@ -30,7 +30,8 @@ export default {
   getQuizInfo() {
     return this.call('get', 'quiz-info');
   },
-  getQuestion(position) {
-    
+  async getQuestion(position) {
+    const {data} = await instance.get('/questions', {params: {position}});
+    return data; 
   },
 };
