@@ -1,15 +1,18 @@
 <script setup>
 import { ref, onMounted } from 'vue';
-import quizApiService from '@/services/QuizApiService';
-import ScoreBoard from '../components/ScoreBoard.vue';
+import QuizApiService from '@/services/QuizApiService';
 
 const registeredScores = ref([]);
+const error = ref('');
 
 onMounted(async () => {
-  console.log('Home page mounted');
-  const quizInfoApiResult = await quizApiService.getQuizInfo();
-  if (quizInfoApiResult) {
-    registeredScores.value = quizInfoApiResult.data.scores;
+  console.log('Home page crée');
+  try {
+    const quizInfo = await QuizApiService.getQuizInfo();
+    registeredScores.value = quizInfo.scores;
+  } catch (e) {
+    console.error(e);
+    error.value = 'Impossible de charger les scores.';
   }
 });
 </script>
@@ -21,6 +24,17 @@ onMounted(async () => {
     <router-link to="/new-quiz" class="btn btn-primary mb-4">Démarrer le quiz !</router-link>
 
     <h2>Tableau des scores</h2>
-    <ScoreBoard :scores="registeredScores" />
+    <p v-if="error">{{ error }}</p>
+    <ul v-else-if="registeredScores.length > 0" class="list-group">
+      <li
+        v-for="(scoreEntry, index) in registeredScores"
+        :key="index"
+        class="list-group-item d-flex justify-content-between"
+      >
+        <span>{{ index + 1 }}. {{ scoreEntry.playerName }}</span>
+        <strong>{{ scoreEntry.score }}</strong>
+      </li>
+    </ul>
+    <p v-else>Aucun score enregistré pour le moment.</p>
   </div>
 </template>

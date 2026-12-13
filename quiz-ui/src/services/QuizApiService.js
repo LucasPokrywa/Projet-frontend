@@ -27,11 +27,16 @@ export default {
         console.error(error);
       });
   },
-  getQuizInfo() {
-    return this.call('get', 'quiz-info');
+  async getQuizInfo() {
+    const { data } = await instance.get('/quiz-info');
+    return data;
+  },
+  async getQuestion(position) {
+    const { data } = await instance.get('/questions', { params: { position } });
+    return data;
   },
   async postParticipation(playerName, answers) {
-      const { data } = await instance.post('/participations', { playerName, answers });
-      return data;
+    const { data } = await instance.post('/participations', { playerName, answers });
+    return data;
   },
 };

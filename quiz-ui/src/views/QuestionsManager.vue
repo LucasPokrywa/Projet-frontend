@@ -1,17 +1,18 @@
 <script setup>
 import { ref, onMounted } from 'vue';
 import { useRouter } from 'vue-router';
-
 import QuestionDisplay from '../components/QuestionDisplay.vue';
-import QuizApiService from '../services/QuizApiService';
-import ParticipationStorageService from '../services/ParticipationStorageService';
+import QuizApiService from '@/services/QuizApiService';
+import ParticipationStorageService from '@/services/ParticipationStorageService';
 
 const router = useRouter();
 
 const currentQuestion = ref(null);
 const currentQuestionPosition = ref(1);
 const totalNumberOfQuestion = ref(0);
+const playerName = ref(ParticipationStorageService.getPlayerName());
 const recordedAnswers = ref([]);
+const isBusy = ref(false);
 const error = ref('');
 
 const loadQuestionByPosition = async (position) => {
@@ -19,36 +20,50 @@ const loadQuestionByPosition = async (position) => {
     currentQuestion.value = await QuizApiService.getQuestion(position);
     currentQuestionPosition.value = position;
   } catch (e) {
+    console.error(e);
     error.value = 'La question ' + position + ' ne peut pas être chargée.';
   }
 };
 
 const endQuiz = async () => {
+  if (!playerName.value) {
+    error.value = 'Le nom du joueur est manquant : retournez à la page de démarrage du quiz.';
+    return;
+  }
   try {
-    const playerName = ParticipationStorageService.getPlayerName();
-    const participation = await QuizApiService.postParticipation(playerName, recordedAnswers.value);
+    const participation = await QuizApiService.postParticipation(
+      playerName.value,
+      recordedAnswers.value
+    );
     ParticipationStorageService.saveParticipationScore(participation.score);
     router.push('/score');
   } catch (e) {
-    error.value = "Votre participation n'a pas pu être enregistrée";
+    console.error(e);
+    error.value = "Votre participation n'a pas pu être enregistrée.";
   }
 };
 
 const answerClickedHandler = async (answerNumber) => {
+  if (isBusy.value) {
+    return;
+  }
+  isBusy.value = true;
   recordedAnswers.value.push(answerNumber);
   if (currentQuestionPosition.value < totalNumberOfQuestion.value) {
     await loadQuestionByPosition(currentQuestionPosition.value + 1);
   } else {
     await endQuiz();
   }
+  isBusy.value = false;
 };
 
 onMounted(async () => {
   try {
     const quizInfo = await QuizApiService.getQuizInfo();
-    totalNumberOfQuestion.value = quizInfo.data.size;
+    totalNumberOfQuestion.value = quizInfo.size;
     await loadQuestionByPosition(1);
   } catch (e) {
+    console.error(e);
     error.value = 'API injoignable.';
   }
 });

@@ -3,7 +3,6 @@ import { ref, computed, onMounted } from 'vue';
 import { useRouter } from 'vue-router';
 import QuizApiService from '@/services/QuizApiService';
 import ParticipationStorageService from '@/services/ParticipationStorageService';
-import ScoreBoard from '../components/ScoreBoard.vue';
 
 const router = useRouter();
 
@@ -53,7 +52,17 @@ onMounted(async () => {
       <p>Classement : {{ rank }} sur {{ registeredScores.length }} participations.</p>
 
       <h2>Meilleurs scores</h2>
-      <ScoreBoard :scores="registeredScores" />
+      <ul v-if="registeredScores.length > 0" class="list-group">
+  <li
+    v-for="(scoreEntry, index) in registeredScores"
+    :key="index"
+    class="list-group-item d-flex justify-content-between"
+  >
+    <span>{{ index + 1 }}. {{ scoreEntry.playerName }}</span>
+    <strong>{{ scoreEntry.score }}</strong>
+  </li>
+</ul>
+<p v-else>Aucun score enregistré pour le moment.</p>
     </div>
     <p v-else>Chargement…</p>
 
