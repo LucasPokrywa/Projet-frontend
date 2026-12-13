@@ -32,8 +32,8 @@ onMounted(async () => {
 
   try {
     const quizInfo = await QuizApiService.getQuizInfo();
-    totalNumberOfQuestion.value = quizInfo.data.size;
-    registeredScores.value = quizInfo.data.scores;
+    totalNumberOfQuestion.value = quizInfo.size;
+    registeredScores.value = quizInfo.scores;
   } catch (e) {
     error.value = 'Impossible de charger le classement.';
   }
