@@ -1,8 +1,17 @@
 import axios from 'axios';
+import AuthStorageService from '@/services/AuthStorageService';
 
 const instance = axios.create({
   baseURL: `${import.meta.env.VITE_API_URL}`,
   json: true,
+});
+
+instance.interceptors.request.use((config) => {
+  const token = AuthStorageService.getToken();
+  if (token) {
+    config.headers.Authorization = `Bearer ${token}`;
+  }
+  return config;
 });
 
 export default {
@@ -38,5 +47,29 @@ export default {
   async postParticipation(playerName, answers) {
     const { data } = await instance.post('/participations', { playerName, answers });
     return data;
+  },
+  async login(password) {
+    const { data } = await instance.post('/login', { password });
+    return data;
+  },
+  
+  async getAllQuestions() {
+    const quizInfo = await this.getQuizInfo();
+    const questions = [];
+    for (let position = 1; position <= quizInfo.size; position++) {
+      const { data } = await instance.get('/questions', { params: { position, _: Date.now() } });
+      questions.push(data);
+    }
+    return questions;
+  },
+  async postQuestion(question) {
+    const { data } = await instance.post('/questions', question);
+    return data;
+  },
+  async putQuestion(questionId, question) {
+    await instance.put('/questions/' + questionId, question);
+  },
+  async deleteQuestion(questionId) {
+    await instance.delete('/questions/' + questionId);
   },
 };
