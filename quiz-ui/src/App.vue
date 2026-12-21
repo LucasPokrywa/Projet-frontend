@@ -3,15 +3,27 @@ import { RouterLink, RouterView } from 'vue-router';
 </script>
 
 <template>
-  <header>
-    <div class="wrapper">
-      <nav>
-        <RouterLink to="/">Home</RouterLink>
-      </nav>
-    </div>
-  </header>
+  <div class="app-container">
+    <header class="site-header">
+      <div class="header-content">
 
-  <RouterView />
+        <RouterLink to="/" class="brand">
+          <span class="brand-icon">Q</span>
+          <span class="brand-name">QuizGame</span>
+        </RouterLink>
+
+        <nav class="main-navigation">
+          <RouterLink to="/">Accueil</RouterLink>
+          <RouterLink to="/admin">Administration</RouterLink>
+        </nav>
+
+      </div>
+    </header>
+
+    <main class="main-content">
+      <RouterView />
+    </main>
+  </div>
 </template>
 
 <style scoped>
