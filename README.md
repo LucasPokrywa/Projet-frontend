@@ -45,6 +45,11 @@ python -m flask --app app run --debug
 
 ### Démarrer avec Docker
 
+**Images de production sur Docker Hub**
+
+- [Image de l’API Flask](https://hub.docker.com/r/lucaspokrywa/quiz-prod-api)
+- [Image de l’interface Vue](https://hub.docker.com/r/lucaspokrywa/quiz-prod-ui)
+
 Depuis la racine d'un clone Git, construis l'image à partir des fichiers suivis du dossier `quiz-api/`, puis injecte la configuration locale au lancement :
 
 ```bash
